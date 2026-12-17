@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KTP 운영</title>
+    <link rel="icon" href="/assets/logo.svg" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="/assets/admin2.css" />
+  </head>
+  <body>
+    <!-- 로그인 -->
+    <div class="login" id="login" hidden>
+      <form class="login-card" id="loginForm">
+        <p class="login-brand">K-TECH PIONEERS</p>
+        <h1>운영사무국 로그인</h1>
+        <label>이메일<input id="loginEmail" type="email" autocomplete="username" required /></label>
+        <label>비밀번호<input id="loginPw" type="password" autocomplete="current-password" required /></label>
+        <p class="login-err" id="loginErr" role="alert"></p>
+        <button class="btn primary lg" type="submit" id="loginBtn">로그인</button>
+      </form>
+    </div>
+
+    <!-- 앱 -->
+    <div class="app" id="app" hidden>
+      <aside class="side">
+        <a class="brand" href="#/today">
+          <img src="/assets/logo.svg" alt="K-TECH PIONEERS" />
+          <span class="brand-text">운영사무국</span>
+        </a>
+
+        <!-- 기수는 모든 화면에 걸리는 가장 위의 기준이다 -->
+        <label class="cohort">
+          <span>선정 연도</span>
+          <select id="yearSel" aria-label="선정 연도"></select>
+        </label>
+
+        <nav class="nav" aria-label="업무">
+          <a href="#/today" data-nav="today"><i data-ic="inbox"></i><span>오늘 할 일</span><b id="nvToday" hidden></b></a>
+          <a href="#/review" data-nav="review"><i data-ic="doc"></i><span>증빙 검토</span><b id="nvReview" hidden></b></a>
+          <a href="#/settle" data-nav="settle"><i data-ic="won"></i><span>정산</span></a>
+          <a href="#/teams" data-nav="teams"><i data-ic="team"></i><span>팀</span><b id="nvReq" hidden></b></a>
+          <a href="#/budget" data-nav="budget"><i data-ic="pouch"></i><span>사업비</span><b id="nvPlan" hidden></b></a>
+          <a href="#/qna" data-nav="qna"><i data-ic="chat"></i><span>질의응답</span><b id="nvQna" hidden></b></a>
+        </nav>
+
+        <p class="nav-label">설정</p>
+        <nav class="nav" aria-label="설정">
+          <a href="#/forms" data-nav="forms"><i data-ic="list"></i><span>제출 항목</span></a>
+          <a href="#/library" data-nav="library"><i data-ic="book"></i><span>자료실</span></a>
+          <a href="#/audit" data-nav="audit"><i data-ic="lock"></i><span>보안 로그</span></a>
+        </nav>
+
+        <div class="side-foot">
+          <span id="meEmail"></span>
+          <button type="button" id="logoutBtn">로그아웃</button>
+        </div>
+      </aside>
+
+      <main class="main" id="view" tabindex="-1"></main>
+    </div>
+
+    <div class="dlg-back" id="dlg" hidden></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/assets/admin2.js"></script>
+  </body>
+</html>

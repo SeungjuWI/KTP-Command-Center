@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>워크스페이스 · K-TECH PIONEERS</title>
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div id="invalid" class="hidden center-box">
+      <img class="logo-img" src="/assets/logo.svg" alt="K-TECH PIONEERS" />
+      <h2>유효하지 않은 제출 링크입니다.</h2>
+      <p class="muted">KTP운영사무국에서 받은 팀 전용 링크로 다시 접속해주세요.</p>
+    </div>
+
+    <!-- ===== 워크스페이스 셸 ===== -->
+    <div id="ws" class="ws hidden">
+      <!-- 사이드바 -->
+      <aside class="ws-side" id="wsSide">
+        <!-- 로고를 누르면 메뉴바가 아이콘만 남기고 접힌다 (표가 넓은 화면에서 본문을 넓게) -->
+        <div class="ws-brand">
+          <button class="logo-wrap" type="button" id="wsFold"
+            aria-label="메뉴바 접기" aria-expanded="true"
+            data-tip="메뉴바를 접어 본문을 넓게 봅니다">
+            <img class="logo-img" src="/assets/logo.svg" alt="K-TECH PIONEERS" />
+            <sup class="beta-tag">BETA</sup>
+            <!-- 접으면 66px 뿐이라 가로로 긴 워드마크 대신 이 표식만 남는다 -->
+            <span class="ws-fold-mark" aria-hidden="true">K</span>
+          </button>
+        </div>
+
+        <!-- 팀 이름 자리가 곧 마이페이지 입구 — 누르면 팀 정보·참여 인력으로 -->
+        <button class="ws-team" type="button" data-t="me" id="wsTeamBtn">
+          <span class="ws-team-ini" id="sideTeamIni" aria-hidden="true">—</span>
+          <span class="ws-team-main">
+            <span class="ws-team-name" id="sideTeamName">—</span>
+            <span class="ws-team-nick" id="sideNick" hidden></span>
+          </span>
+          <span class="ws-team-go">
+            <span class="ws-team-go-t">마이페이지</span>
+            <span class="ws-team-go-ic" data-ic="back"></span>
+          </span>
+          <!-- 사업계획 변경신청에 사무국 결정이 와 있을 때 -->
+          <span class="ws-dot hidden" id="meDot"></span>
+        </button>
+
+        <nav class="ws-nav" id="wsNav">
+          <button class="ws-navitem active" data-t="submit">
+            <span class="ws-navic" data-ic="upload"></span><span>증빙 제출</span>
+          </button>
+          <button class="ws-navitem" data-t="status">
+            <span class="ws-navic" data-ic="list"></span><span>내 제출 현황</span>
+          </button>
+          <button class="ws-navitem" data-t="library">
+            <span class="ws-navic" data-ic="book"></span><span>자료실</span>
+          </button>
+          <button class="ws-navitem" data-t="qna">
+            <span class="ws-navic" data-ic="chat"></span><span>질의응답</span>
+            <span class="ws-dot hidden" id="qnaDot"></span>
+          </button>
+
+          <!-- 알림 — 누르면 바로 아래로 목록이 펼쳐진다 -->
+          <button class="ws-navitem ws-noti hidden" id="notiBtn" aria-expanded="false">
+            <span class="ws-navic" data-ic="bell"></span><span>알림</span>
+            <span class="ws-badge" id="notiCount">0</span>
+          </button>
+          <div class="ws-notilist" id="notiList" hidden></div>
+        </nav>
+
+        <!-- 지금 보고 있는 화면의 안내를 다시 틀어준다 -->
+        <button class="ws-navitem ws-help" id="tourBtn" type="button">
+          <span class="ws-navic" data-ic="help"></span><span>사용가이드</span>
+        </button>
+
+      </aside>
+
+      <!-- 본문 -->
+      <div class="ws-main">
+        <header class="ws-top">
+          <button class="ws-burger" id="wsBurger" aria-label="메뉴" aria-expanded="false"></button>
+          <div class="ws-top-title">
+            <h1 id="pageTitle">증빙 제출</h1>
+            <p class="sub" id="pageSub">K-테크 파이오니어즈 사업관리시스템</p>
+          </div>
+          <div class="ws-top-right" id="wsTopRight"></div>
+        </header>
+
+        <!-- 증빙 제출 -->
+        <section class="ws-panel active" id="panel-submit">
+          <div class="ws-split">
+            <div class="ws-col">
+              <div class="card" id="submitPanel">
+                <div class="form-col">
+                  <label id="wrapCategory"
+                    >제출항목
+                    <select id="fCategory"></select>
+                  </label>
+                  <div class="limit-note" id="limitNote"></div>
+                  <div id="draftBar" class="draft-bar hidden"></div>
+
+                  <!-- 공통 입력 필드 (scope=shared, 예: 대상 월) -->
+                  <div id="sharedFields"></div>
+
+                  <!-- 인원 선택 드롭다운 (반복 입력) -->
+                  <label id="wrapCount" class="hidden"
+                    ><span id="countLabel">인원</span>
+                    <select id="fCount"></select>
+                  </label>
+
+                  <!-- 대상자별 카드 -->
+                  <div id="persons"></div>
+
+                  <div class="err" id="formErr"></div>
+                  <!-- 필수 제출 증빙자료 체크리스트 — 전부 체크해야 제출 버튼이 켜진다 -->
+                  <div id="docCheck"></div>
+                  <!-- 제출 전 확인 — 버튼이 왜 잠겨 있는지 / 무엇을 확인해야 하는지 -->
+                  <div class="precheck" id="precheck"></div>
+                  <button class="btn primary block" id="submitBtn">제출 확인</button>
+                </div>
+              </div>
+            </div>
+            <aside class="ws-rail" id="railSubmit"></aside>
+          </div>
+        </section>
+
+        <!-- 내 제출 현황 -->
+        <section class="ws-panel" id="panel-status">
+          <div class="ws-split">
+            <div class="ws-col">
+              <div class="card">
+                <div class="card-head"><h2>항목별 제출 현황</h2></div>
+                <div class="status-carousel">
+                  <button class="sc-arrow prev" id="scPrev" type="button" aria-label="이전 항목" hidden></button>
+                  <div id="statusGrid" class="status-track"></div>
+                  <button class="sc-arrow next" id="scNext" type="button" aria-label="다음 항목" hidden></button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <h2>제출 내역</h2>
+                  <span class="hint" id="histCount"></span>
+                </div>
+                <div id="historyList" class="archive-list"></div>
+                <div class="pager" id="historyPager"></div>
+              </div>
+            </div>
+            <aside class="ws-rail" id="railStatus"></aside>
+          </div>
+        </section>
+
+        <!-- 마이페이지 (팀 프로필 · 팀원 명단 · 사업비 계획서) -->
+        <section class="ws-panel" id="panel-me">
+          <!-- 마이페이지 안에서 화면이 둘로 갈린다: 명단 / 사업비 계획서 -->
+          <div class="me-tabs" role="tablist" id="meTabs">
+            <!-- 사업비를 바꾸는 순서대로 — 변경신청 → 사업계획서 → 편성내역. 참여 인력은 따로 -->
+            <!-- 사무국이 승인·보완요청을 하면 여기에 빨간 점이 뜬다 -->
+            <!-- 기존 양식은 팀들이 공식 양식으로 옮겨 적으면 없앤다 — 공식 양식이 바로 오른쪽 -->
+            <button class="me-tab" type="button" role="tab" data-me="plan">
+              변경신청서 (기존 양식)
+            </button>
+            <button class="me-tab" type="button" role="tab" data-me="planv2">
+              사업(협약)변경신청서
+              <span class="me-tab-tag">공식 양식</span>
+              <span class="me-dot hidden" id="planTabDot"></span>
+            </button>
+            <button class="me-tab" type="button" role="tab" data-me="doc">
+              사업계획서
+            </button>
+            <button class="me-tab" type="button" role="tab" data-me="budget">
+              사업비 편성내역 관리
+            </button>
+            <button class="me-tab active" type="button" role="tab" data-me="roster">
+              참여 인력
+            </button>
+            <!-- 변경신청이 승인된 뒤 — 그 내용으로 협약 변경 공문을 만들어 사무국에 낸다 -->
+            <button class="me-tab" type="button" role="tab" data-me="letter">
+              공문
+              <span class="me-dot hidden" id="letterTabDot"></span>
+            </button>
+          </div>
+          <!-- 변경 묶음 진행 상황 — 변경신청 · 사업계획서 · 편성내역 세 탭 위에만 보인다 -->
+          <div class="me-pkg" id="mePkg" hidden></div>
+
+          <div class="me-view active" id="me-roster">
+            <div class="ws-split">
+              <div class="ws-col">
+                <div class="card">
+                  <div class="card-head"><h2>팀 정보</h2></div>
+                  <dl class="kv profile-kv" id="teamProfile"></dl>
+                </div>
+                <div class="card">
+                  <div class="card-head split">
+                    <div class="ch-left">
+                      <h2>참여 인력</h2>
+                      <p class="hint">
+                        팀에 몇 명이 있고 각자 어떤 일을 하는지 적어주세요.
+                        적은 내용은 KTP운영사무국이 그대로 확인합니다.
+                      </p>
+                    </div>
+                    <div class="ch-right">
+                      <span class="member-count" id="memberCount">0명</span>
+                      <button class="btn primary sm" id="addMemberBtn">＋ 팀원 추가</button>
+                    </div>
+                  </div>
+                  <!-- 명단 잠금 여부 · 승인 대기 중인 요청 · 반려 사유 -->
+                  <div id="rosterState"></div>
+                  <div id="memberList" class="member-list"></div>
+                </div>
+              </div>
+              <aside class="ws-rail" id="railMe"></aside>
+            </div>
+          </div>
+
+          <!-- 사업계획서 — PDF 를 올리면 서식 칸이 채워지고, 이후엔 여기서 고쳐 쓴다 -->
+          <div class="me-view" id="me-doc">
+            <div class="ws-split">
+              <div class="ws-col">
+                <div class="card" id="docCard">
+                  <div class="empty">불러오는 중…</div>
+                </div>
+              </div>
+              <aside class="ws-rail" id="railDoc"></aside>
+            </div>
+          </div>
+
+          <!-- 사업비 편성내역 관리 — 엑셀 서식을 그대로 옮긴 표 -->
+          <div class="me-view" id="me-budget">
+            <div class="ws-split">
+              <div class="ws-col">
+                <div class="card" id="budgetCard">
+                  <div class="empty">불러오는 중…</div>
+                </div>
+              </div>
+              <aside class="ws-rail" id="railBudget"></aside>
+            </div>
+          </div>
+
+          <!-- 협약 변경 공문 — 왼쪽에서 고르고 적으면 오른쪽 종이에 그대로 찍힌다 -->
+          <div class="me-view" id="me-letter">
+            <div class="card ol-card" id="letterCard">
+              <div class="empty">불러오는 중…</div>
+            </div>
+          </div>
+
+          <!-- 사업계획 변경신청 — 협약서 제7조에 따른 사전 승인 신청서 -->
+          <div class="me-view" id="me-plan">
+            <div class="ws-split">
+              <div class="ws-col">
+                <div class="card" id="planCard">
+                  <div class="empty">불러오는 중…</div>
+                </div>
+              </div>
+              <aside class="ws-rail" id="railPlan"></aside>
+            </div>
+          </div>
+
+          <!-- 사업(협약)변경신청서 공식 양식 — 공문과 같은 구성. 승인되면 공문이 이 내용을 그대로 옮긴다 -->
+          <div class="me-view" id="me-planv2">
+            <div class="ws-split">
+              <div class="ws-col">
+                <div class="card" id="planOffCard">
+                  <div class="empty">불러오는 중…</div>
+                </div>
+              </div>
+              <aside class="ws-rail" id="railPlanOff"></aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- 자료실 — 사무국이 올린 서식을 내려받기만 하는 곳 -->
+        <section class="ws-panel" id="panel-library">
+          <div class="ws-split">
+            <div class="ws-col">
+              <div class="card">
+                <div class="card-head split">
+                  <div class="ch-left">
+                    <h2>서식 자료실</h2>
+                    <p class="hint">
+                      KTP운영사무국이 올린 서식과 안내 자료입니다. 필요한 파일을
+                      내려받아 작성한 뒤 <b>증빙 제출</b>에서 올려주세요.
+                    </p>
+                  </div>
+                  <div class="ch-right">
+                    <input
+                      id="libSearch"
+                      type="text"
+                      class="ar-search"
+                      placeholder="🔍 자료 이름 검색"
+                    />
+                  </div>
+                </div>
+                <div id="libList" class="lib-team">
+                  <div class="empty">불러오는 중…</div>
+                </div>
+              </div>
+            </div>
+            <aside class="ws-rail" id="railLibrary"></aside>
+          </div>
+        </section>
+
+        <!-- 질의응답 -->
+        <section class="ws-panel" id="panel-qna">
+          <!-- QNA_ENABLED=1 이 아니면 아래 '준비중' 안내만 보이고 게시판은 감춘다 -->
+          <div class="card soon-card" id="qnaSoon" hidden>
+            <div class="soon-ic" data-ic="chat"></div>
+            <h2>질의응답 게시판을 준비하고 있어요</h2>
+            <p>
+              반복해서 문의하신 내용을 한곳에 모아 볼 수 있도록 준비 중입니다.<br />
+              열리기 전까지는 기존처럼 <b>KTP운영사무국 이메일·카카오톡</b>으로 문의해주세요.
+            </p>
+          </div>
+          <div class="qna-grid" id="qnaBoard">
+            <div class="qna-feed" id="qnaFeed"></div>
+            <aside class="qna-rail" id="qnaRail"></aside>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="done" class="hidden center-box">
+      <div class="done-ico" id="doneIco"></div>
+      <h2>제출이 완료되었습니다.</h2>
+      <p class="muted" id="doneMsg"></p>
+      <button class="btn primary" id="againBtn">다른 자료 제출하기</button>
+    </div>
+
+    <!-- 작성 중에 제출항목을 바꿀 때 -->
+    <div class="modal-overlay" id="switchModal">
+      <div class="modal">
+        <h3>항목을 바꿀까요?</h3>
+        <p id="switchMsg"></p>
+        <label class="chk mute-chk">
+          <input type="checkbox" id="switchMute" />
+          <span>1주일 동안 이 확인창 보지 않기</span>
+        </label>
+        <div class="row-btns">
+          <button class="btn ghost" id="switchCancel">그대로 두기</button>
+          <button class="btn primary" id="switchOk">항목 바꾸기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+      <div class="modal">
+        <h3>이대로 제출할까요?</h3>
+        <p>제출 후 KTP운영사무국 드라이브에 자동 저장됩니다. 내용을 확인해주세요.</p>
+        <!-- 같은 파일을 여러 대상자에게 붙인 경우 여기서 한 번 더 확인 -->
+        <div class="dup-warn hidden" id="dupWarn"></div>
+        <dl class="kv" id="confirmKv"></dl>
+        <!-- 업로드가 시작되면 여기에 "왜 오래 걸리는지" 안내가 뜬다 -->
+        <div class="upload-note hidden" id="uploadNote"></div>
+        <div class="row-btns">
+          <button class="btn ghost" id="cancelBtn">취소</button>
+          <button class="btn primary" id="confirmBtn">제출</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 제출한 파일 미리보기.
+         드라이브 링크를 그대로 열면 팀에는 "액세스 권한 필요" 만 뜬다 —
+         서버가 대신 읽어온 파일을 여기서 그대로 보여준다. -->
+    <div class="modal-overlay" id="fileModal">
+      <div class="modal modal-xl file-modal">
+        <div class="fm-head">
+          <div class="fm-title">
+            <span class="fm-name" id="fmName"></span>
+            <span class="fm-meta" id="fmMeta"></span>
+          </div>
+          <div class="fm-acts">
+            <a class="btn ghost sm icon-btn" id="fmOpen" href="#" target="_blank" rel="noopener">새 탭에서 열기</a>
+            <button class="btn ghost sm icon-btn" id="fmClose">닫기</button>
+          </div>
+        </div>
+        <div class="fm-body">
+          <iframe id="fmFrame" title="제출한 파일 미리보기"></iframe>
+        </div>
+        <p class="fm-note">
+          미리보기가 보이지 않으면 <b>새 탭에서 열기</b>를 눌러주세요. 이 파일은
+          우리 팀이 제출한 원본이며, 다른 팀에게는 보이지 않습니다.
+        </p>
+      </div>
+    </div>
+
+    <!-- 자료 교체 — 체크리스트 자료 중 몇 개만 새 PDF 로 바꿔 다시 낸다.
+         바꾸지 않은 자료는 제출된 합본에서 그 쪽을 그대로 떼어 와 다시 한 파일로 합친다. -->
+    <div class="modal-overlay" id="replaceModal">
+      <div class="modal modal-rep">
+        <h3>자료 교체</h3>
+        <p id="rpMeta"></p>
+        <section class="doccheck dc-card rp-card">
+          <div class="dc-body" id="rpList"></div>
+        </section>
+        <p class="rp-note">
+          바꾸지 않은 자료는 제출된 PDF에서 그대로 가져와, 체크리스트 순서대로
+          <b>다시 하나의 PDF로</b> 합쳐 제출합니다. 금액·대상자 같은 입력값은 그대로예요.
+        </p>
+        <div class="upload-note hidden" id="rpUploadNote"></div>
+        <div class="err" id="rpErr" role="alert"></div>
+        <div class="row-btns">
+          <button class="btn ghost" id="rpCancel">취소</button>
+          <button class="btn primary" id="rpOk" disabled>바꾼 자료로 다시 제출</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="/assets/icons.js"></script>
+    <script src="/assets/countries.js"></script>
+    <script src="/assets/ui.js"></script>
+    <script src="/assets/vendor/vercel-blob-client.js"></script>
+    <script src="/assets/won.js"></script>
+    <script src="/assets/budget.js"></script>
+    <script src="/assets/plan-change.js"></script>
+    <script src="/assets/letter.js"></script>
+    <script src="/assets/plan-doc.js"></script>
+    <script src="/assets/filename.js"></script>
+    <script src="/assets/pdf-merge.js"></script>
+    <script src="/assets/doc-reuse.js"></script>
+    <script src="/assets/tour.js"></script>
+    <script src="/assets/team.js"></script>
+    <script src="/assets/team-plan-official.js"></script>
+    <script src="/assets/team-letter.js"></script>
+    <script src="/assets/team-library.js"></script>
+    <script src="/assets/qna.js"></script>
+    <script src="/assets/to-top.js"></script>
+  </body>
+</html>

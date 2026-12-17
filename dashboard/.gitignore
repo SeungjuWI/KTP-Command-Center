@@ -1,0 +1,18 @@
+node_modules/
+.env
+secrets/
+.DS_Store
+uploads/staging/*
+uploads/archive/*
+uploads/qna/*
+uploads/library/*
+!uploads/staging/.gitkeep
+!uploads/archive/.gitkeep
+!uploads/qna/.gitkeep
+!uploads/library/.gitkeep
+data/db.json
+.vercel
+.env*
+
+# Claude Code 작업 디렉터리 — 저장소에 들어가면 Vercel 이 서브모듈로 받으려다 실패한다
+.claude/worktrees/

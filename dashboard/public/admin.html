@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>관리자 · 국내유입지원금 대시보드</title>
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <!-- 로그인 -->
+    <div id="loginView" class="login-view">
+      <div class="login-card">
+        <div class="login-brand">
+          <img class="logo-img" src="/assets/logo.svg" alt="K-TECH PIONEERS" />
+        </div>
+        <div class="login-head">
+          <h1>운영사무국 계정으로<br />로그인해 주세요</h1>
+          <p class="sub">국내유입지원금 제출 현황 · 증빙 아카이브 관리</p>
+        </div>
+        <div class="field">
+          <label for="email">이메일</label>
+          <div class="input-wrap">
+            <input
+              id="email"
+              type="email"
+              autocomplete="username"
+              placeholder="name@likelion.net"
+            />
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">비밀번호</label>
+          <div class="input-wrap">
+            <input
+              id="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="비밀번호 입력"
+            />
+            <button
+              type="button"
+              class="input-toggle"
+              id="pwToggle"
+              aria-label="비밀번호 표시"
+            ></button>
+          </div>
+        </div>
+        <div class="err" id="loginErr" role="alert"></div>
+        <button class="btn primary block login-btn" id="loginBtn">
+          <span class="login-btn-label">로그인</span>
+        </button>
+        <p class="login-foot">관리자 계정은 KTP운영사무국을 통해 발급됩니다.</p>
+      </div>
+    </div>
+
+    <!-- 앱 -->
+    <!-- 팀 화면과 같은 셸 — 왼쪽 메뉴바 + 오른쪽 본문(상단바 + 패널) -->
+    <div id="appView" class="ws adm hidden">
+      <aside class="ws-side adm-side" id="admSide">
+        <div class="ws-brand adm-brand">
+          <button class="logo-wrap" type="button" id="admHome" aria-label="대시보드로">
+            <img class="logo-img" src="/assets/logo.svg" alt="K-TECH PIONEERS" />
+          </button>
+          <p class="adm-brand-sub">K-테크 파이오니어즈 사업관리 시스템</p>
+        </div>
+
+        <nav class="ws-nav adm-nav">
+          <p class="adm-navlabel">메인 메뉴</p>
+          <button class="ws-navitem active" data-tab="dashboard">
+            <span class="ws-navic" data-ic="grid"></span><span>대시보드</span>
+          </button>
+          <button class="ws-navitem" data-tab="archive">
+            <span class="ws-navic" data-ic="folder"></span><span>아카이브</span>
+          </button>
+          <button class="ws-navitem" data-tab="teams">
+            <span class="ws-navic" data-ic="users"></span><span>팀 관리</span>
+            <span class="ws-dot hidden" id="teamDot"></span>
+          </button>
+          <button class="ws-navitem" data-tab="budgetmgmt">
+            <span class="ws-navic" data-ic="pouch"></span><span>사업비 관리</span>
+            <span class="adm-count hidden" id="bmPending"></span>
+          </button>
+          <button class="ws-navitem" data-tab="categories">
+            <span class="ws-navic" data-ic="list"></span><span>항목 관리</span>
+          </button>
+          <button class="ws-navitem" data-tab="qna">
+            <span class="ws-navic" data-ic="chat"></span><span>질의응답</span>
+            <span class="adm-count hidden" id="qnaPending"></span>
+          </button>
+
+          <p class="adm-navlabel">부가 메뉴</p>
+          <button class="ws-navitem" data-tab="library">
+            <span class="ws-navic" data-ic="book"></span><span>자료실</span>
+          </button>
+          <button class="ws-navitem" data-tab="audit">
+            <span class="ws-navic" data-ic="lock"></span><span>보안 로그</span>
+          </button>
+        </nav>
+
+        <div class="adm-side-foot">
+          <button class="ws-navitem" id="logoutBtn" type="button">
+            <span class="ws-navic" data-ic="logout"></span><span>로그아웃</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="adm-main">
+        <header class="adm-top" id="admTop">
+          <button class="ws-burger" id="admBurger" aria-label="메뉴" aria-expanded="false"></button>
+          <div class="adm-top-title">
+            <h1 id="admTitle">대시보드</h1>
+            <p class="sub" id="admSub">팀별 제출 상태와 사무국이 인정한 집행액을 한눈에 봐요</p>
+          </div>
+          <div class="adm-top-right">
+            <!-- 알림 — 처리할 일을 종류별로 묶어 한 줄씩 요약한다 -->
+            <div class="adm-noti">
+              <button class="adm-bell" id="admBell" type="button"
+                aria-label="알림" aria-expanded="false" aria-haspopup="true">
+                <span class="adm-bell-ic" data-ic="bell"></span>
+                <span class="adm-bell-n hidden" id="admBellN">0</span>
+              </button>
+              <div class="adm-notipop" id="admNotiPop" role="dialog" aria-label="알림" hidden>
+                <div class="adm-notihead">
+                  <b>알림</b>
+                  <span class="adm-notisum" id="admNotiSum"></span>
+                  <button class="adm-notire" id="admNotiRefresh" type="button" aria-label="새로고침"></button>
+                </div>
+                <div class="adm-notibody" id="admNotiBody"></div>
+              </div>
+            </div>
+            <span id="adminBadge" class="user-badge admin"></span>
+          </div>
+        </header>
+
+      <main>
+        <!-- 대시보드 -->
+        <section class="panel active" id="panel-dashboard">
+          <!-- 연도 탭 — 카드 위에 붙는 폴더 탭. 고른 연도가 흰색으로 카드와 이어진다 -->
+          <!-- 처리할 일 — 어디에 일이 남았는지 탭을 돌지 않고 본다 (admin-review.js) -->
+          <div class="wk" id="dashWork"></div>
+          <div class="year-tabs" id="dashYearTabs" role="tablist"></div>
+          <div class="card mx-card">
+            <div class="card-head split">
+              <div class="ch-left">
+                <div class="mx-total-l" id="dashTotalLabel">누적 국내유입지원금 (집행액)</div>
+                <div class="mx-total-n" id="dashTotal">
+                  0<span class="u">원</span>
+                </div>
+              </div>
+              <!-- 윗줄: 월 선택 + CSV / 아랫줄: 범례 -->
+              <div class="ch-right mx-head-r">
+                <div class="mx-head-btns">
+                <!-- 월 선택 — 제출 현황·집행액을 고른 한 달 기준으로 본다 (전체 = 모든 달의 합) -->
+                <div class="mx-months">
+                  <button class="btn ghost sm mx-mbtn" id="dashMonthBtn" type="button"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="dashMonthPop">
+                    <span id="dashMonthLabel">전체 기간</span>
+                  </button>
+                  <div class="mx-mpop" id="dashMonthPop" role="dialog" aria-label="월 선택" hidden>
+                    <div class="mx-mmain">
+                      <div class="mx-mhead">
+                        <b id="dashMonthYear">2026년</b>
+                        <span>달을 고르면 차수를 볼 수 있어요</span>
+                      </div>
+                      <button type="button" class="mx-mall" data-mall aria-pressed="true">전체</button>
+                      <div class="mx-mgrid" id="dashMonthGrid"></div>
+                    </div>
+                    <!-- 달을 고르면 오른쪽에 펼쳐진다: N월 전체(1차+2차, 보기만) / 1차 / 2차 -->
+                    <div class="mx-mround" id="dashRoundPanel" hidden>
+                      <b id="dashRoundTitle"></b>
+                      <div class="mx-mrlist" id="dashRoundList"></div>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn ghost sm icon-btn" id="dashExport">
+                  CSV
+                </button>
+                </div>
+                <div class="mx-legend">
+                  <span class="lg"><i class="dot pend"></i>검토 대기</span>
+                  <span class="lg"><i class="dot done"></i>승인</span>
+                  <span class="lg"><i class="dot none"></i>미제출</span>
+                  <span class="lg"><i class="dot fix"></i>보완필요</span>
+                </div>
+              </div>
+            </div>
+            <p class="hint mx-hint">
+              동그라미는 <b>제출 상태</b>, 아래 금액은 사무국이 인정한 <b>집행액</b>이에요.
+              금액을 누르면 바로 고칠 수 있어요.
+            </p>
+            <p class="hint mx-warn hidden" id="dashExecWarn"></p>
+            <div class="mx-fillbar hidden" id="dashFillBar"></div>
+            <div class="matrix-wrap">
+              <table class="matrix mx-exec" id="matrix"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 아카이브 -->
+        <section class="panel" id="panel-archive">
+          <!-- 항목 폴더 탭 — 전체 / 항공비 / 체류비 … (값은 숨은 #arCategory 에 둔다) -->
+          <input type="hidden" id="arCategory" value="" />
+          <div class="year-tabs ar-cat-tabs" id="arCatTabs" role="tablist"></div>
+          <div class="card">
+            <div class="ar-tools">
+              <label class="tds-search">
+                <span class="tds-search-ic" data-ic="search"></span>
+                <input
+                  id="arSearch"
+                  type="text"
+                  placeholder="이름·파일명으로 검색"
+                  aria-label="이름·파일명 검색"
+                />
+              </label>
+              <div class="ar-filter-row">
+                <!-- 상태는 고를 게 넷뿐이라 드롭다운 대신 한 줄 세그먼트로 (값은 숨은 #arStatus) -->
+                <input type="hidden" id="arStatus" value="" />
+                <div class="tds-seg" id="arStatusSeg" role="radiogroup" aria-label="상태">
+                  <button type="button" role="radio" data-st="" class="on" aria-checked="true">전체</button>
+                  <button type="button" role="radio" data-st="submitted" aria-checked="false">제출됨</button>
+                  <button type="button" role="radio" data-st="needs_fix" aria-checked="false">보완 필요</button>
+                  <button type="button" role="radio" data-st="approved" aria-checked="false">승인</button>
+                </div>
+                <select id="arTeam" aria-label="팀"></select>
+                <input id="arMonth" type="month" aria-label="월" />
+                <!-- 걸린 필터가 있을 때만 보인다 -->
+                <button class="tds-text-btn" id="arClear" type="button" hidden
+                ><span data-ic="refresh"></span><span>필터 초기화</span></button>
+                <div class="ar-tools-end">
+                  <a
+                    id="driveFolderBtn"
+                    class="btn tds-tertiary sm icon-btn hidden"
+                    target="_blank"
+                    rel="noopener"
+                    data-tip="증빙 전체가 저장된 구글드라이브 폴더 열기"
+                  ></a>
+                  <button
+                    class="btn tds-tertiary sm icon-btn"
+                    id="arExport"
+                    type="button"
+                    data-tip="지금 보이는 조건 그대로 장부 CSV 를 내려받습니다"
+                  ><span data-ic="download"></span><span>CSV</span></button>
+                </div>
+              </div>
+            </div>
+            <p class="ar-count" id="arCount"></p>
+            <div id="archiveList" class="archive-list"></div>
+            <div class="pager" id="archivePager"></div>
+          </div>
+        </section>
+
+        <!-- 팀 관리 -->
+        <section class="panel" id="panel-teams">
+          <!-- 팀이 제출한 사업계획 변경신청 — 승인하거나 보완을 요청해야 끝난다 -->
+          <div id="planReviews" class="member-requests hidden"></div>
+          <!-- 잠긴 팀이 보낸 팀원 추가/수정/삭제 권한 요청 — 승인하기 전엔 팀이 못 고친다 -->
+          <div id="memberRequests" class="member-requests hidden"></div>
+          <!-- 팀이 마이페이지에서 명단을 바꾸면 여기에 "어느 팀에서 무엇이" 가 뜬다 -->
+          <div id="teamChanges" class="team-changes hidden"></div>
+          <!-- 연도 탭 — 대시보드와 같은 폴더 탭. 고른 연도가 흰색으로 아래 카드와 이어진다 -->
+          <div class="year-tabs" id="teamYearTabs" role="tablist"></div>
+          <div class="card">
+            <div class="card-head split">
+              <div class="ch-left">
+                <h2>선정팀 관리</h2>
+                <p class="hint">
+                  각 팀 전용 링크를 전달하세요. 링크를 아는 사람만 그 팀으로
+                  제출할 수 있습니다.
+                </p>
+              </div>
+              <div class="ch-right">
+                <button
+                  class="btn ghost sm"
+                  id="copyAllLinks"
+                  data-tip="이 연도 팀 링크 전체 복사"
+                >
+                  전체 링크 복사
+                </button>
+                <button class="btn primary sm" id="addTeamBtn">
+                  ＋ 팀 추가
+                </button>
+              </div>
+            </div>
+            <div id="teamList" class="team-links"></div>
+          </div>
+        </section>
+
+        <!-- 팀 추가/수정 모달 -->
+        <div class="modal-overlay" id="teamModal">
+          <div class="modal">
+            <h3 id="teamModalTitle">팀 추가</h3>
+            <div class="form-col">
+              <label
+                >팀명<input id="tmName" type="text" placeholder="예: Aix"
+              /></label>
+              <label
+                >거주국가 <span class="opt">(선택)</span
+                ><input id="tmCountry" type="text" placeholder="예: 미국"
+              /></label>
+              <label>선정 연도<select id="tmYear"></select></label>
+              <div class="err" id="tmErr"></div>
+            </div>
+            <div class="row-btns">
+              <button class="btn ghost" id="tmCancel">취소</button>
+              <button class="btn primary" id="tmSave">저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 팀 정보 보기 (팀이 마이페이지에 적은 명단 — 읽기 전용) -->
+        <div class="modal-overlay" id="teamInfoModal">
+          <div class="modal wide">
+            <div class="ti-head">
+              <div>
+                <h3 id="tiTitle">팀 정보</h3>
+                <p class="hint" id="tiSub"></p>
+              </div>
+              <button
+                class="btn ghost sm icon-btn"
+                id="tiClose"
+                data-tip="닫기"
+              >
+                닫기
+              </button>
+            </div>
+            <!-- 사업계획 변경신청 · 사업비 편성내역은 [사업비 관리] 메뉴로 옮겼다 — 여기는 팀원 명단만 -->
+            <div class="ti-tabs" id="tiTabs" role="tablist" hidden>
+              <button class="ti-tab active" type="button" role="tab" data-ti="roster">팀원 명단</button>
+            </div>
+            <div id="tiBody"></div>
+            <div id="tiBudget" hidden></div>
+            <div id="tiPlan" hidden></div>
+          </div>
+        </div>
+
+        <!-- 보안 로그 (감사 로그) -->
+        <section class="panel" id="panel-audit">
+          <!-- 보안 로그(관리자 행위) · 개발 로그(팀 PDF 불러오기 결과) — 같은 audit_log 를 나눠 본다 -->
+          <div class="ti-tabs" id="auTabs" role="tablist">
+            <button class="ti-tab active" type="button" role="tab" data-au="security" aria-selected="true">보안 로그</button>
+            <button class="ti-tab" type="button" role="tab" data-au="dev" aria-selected="false">개발 로그</button>
+          </div>
+          <div id="auSecurity">
+          <div class="card sec-actions">
+            <div class="ch-left">
+              <h2>보안 조치</h2>
+              <p class="hint">
+                의심스러운 활동이 보이면 즉시 조치하세요. 관리자 계정이
+                노출됐다고 판단되면 아래를 실행합니다.
+              </p>
+            </div>
+            <div class="sec-btns">
+              <button
+                class="btn ghost"
+                id="forceLogoutBtn"
+                data-tip="지금까지 발급된 모든 관리자 세션을 즉시 무효화합니다(본인 포함 재로그인 필요)"
+              >
+                모든 기기에서 로그아웃
+              </button>
+              <button class="btn primary" id="changePwBtn">
+                비밀번호 변경
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head split">
+              <div class="ch-left">
+                <h2>보안 로그</h2>
+                <p class="hint">
+                  관리자 로그인·파일 열람·CSV 내보내기·삭제·링크 재발급 등 민감
+                  행위 기록입니다. 유출·오작동 추적용이에요.
+                </p>
+              </div>
+              <div class="ch-right">
+                <button class="btn ghost sm" id="auditRefresh">새로고침</button>
+              </div>
+            </div>
+            <div class="audit-wrap">
+              <table class="audit-table" id="auditTable"></table>
+            </div>
+            <div class="pager" id="auditPager"></div>
+          </div>
+          </div>
+          <div id="auDev" hidden>
+            <div class="card">
+              <div class="card-head split">
+                <div class="ch-left">
+                  <h2>개발 로그</h2>
+                  <p class="hint">
+                    팀이 [PDF 불러오기]로 사업계획서를 올릴 때마다 남는 결과예요.
+                    빠진 칸 · 넣지 못한 세목 · 합계 차이가 있으면 문의가 오기 전에 여기서 먼저 볼 수 있어요.
+                    문제가 있던 건만 원본 PDF 를 드라이브 [개발로그] 폴더에 두고, [확인 완료]를 누르거나
+                    30일이 지나면 드라이브 휴지통으로 보내요.
+                  </p>
+                </div>
+                <div class="ch-right">
+                  <label class="dev-only"><input type="checkbox" id="devProblems" /> 문제만 보기</label>
+                  <button class="btn ghost sm" id="devRefresh">새로고침</button>
+                </div>
+              </div>
+              <div class="audit-wrap">
+                <table class="audit-table" id="devTable"></table>
+              </div>
+              <div class="pager" id="devPager"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 비밀번호 변경 모달 -->
+        <div class="modal-overlay" id="pwModal">
+          <div class="modal">
+            <h3>관리자 비밀번호 변경</h3>
+            <p class="sub" style="margin: -4px 0 14px">
+              변경하면 모든 기기에서 자동 로그아웃되고 새 비밀번호로 다시
+              로그인해야 합니다.
+            </p>
+            <div class="form-col">
+              <label
+                >현재 비밀번호<input
+                  id="pwCurrent"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="현재 비밀번호"
+              /></label>
+              <label
+                >새 비밀번호 <span class="opt">(10자 이상)</span
+                ><input
+                  id="pwNew"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="새 비밀번호"
+              /></label>
+              <label
+                >새 비밀번호 확인<input
+                  id="pwNew2"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="새 비밀번호 다시 입력"
+              /></label>
+              <div class="err" id="pwErr"></div>
+            </div>
+            <div class="row-btns">
+              <button class="btn ghost" id="pwCancel">취소</button>
+              <button class="btn primary" id="pwSave">변경</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 사업비 관리 — 변경신청 · 사업계획서 · 편성내역을 한 묶음으로 검토하고 최종 승인 -->
+        <section class="panel" id="panel-budgetmgmt">
+          <div class="bm-split">
+            <div class="lib-main">
+              <!-- 안쪽 탭 — 카드 넷이 한 화면에 길게 쌓이지 않게 하나씩 본다 (오른쪽 문서 패널은 탭과 상관없이 그대로) -->
+              <div class="me-tabs bm-tabs" role="tablist" id="bmTabs" aria-label="사업비 관리">
+                <button type="button" class="me-tab active" role="tab" data-bm="records" aria-selected="true">사업비 기록</button>
+                <button type="button" class="me-tab" role="tab" data-bm="queue" aria-selected="false">검토 대기<span class="bm-tab-n" data-bmn="queue"></span></button>
+                <button type="button" class="me-tab" role="tab" data-bm="letters" aria-selected="false">협약 변경 공문<span class="bm-tab-n" data-bmn="letters"></span></button>
+                <button type="button" class="me-tab" role="tab" data-bm="exempt" aria-selected="false">한도 초과 승인</button>
+              </div>
+              <div class="card bm-view" data-bmview="queue">
+                <div class="card-head split">
+                  <div class="ch-left">
+                    <h2>검토 대기 <span class="bm-count" id="bmQueueCount"></span></h2>
+                    <p class="hint">팀이 <b>최종 제출</b>한 변경 묶음입니다. 열어서 세 문서를 확인하고 최종 승인하면 공식 사업계획에 반영됩니다.</p>
+                  </div>
+                </div>
+                <div id="bmQueue" class="bm-queue"></div>
+              </div>
+              <!-- 협약 변경 공문 — 변경신청 승인 뒤 팀이 낸 공문. 열어서 승인하며 회신 공문을 만든다 -->
+              <div class="card bm-view" data-bmview="letters">
+                <div class="card-head split">
+                  <div class="ch-left">
+                    <h2>협약 변경 공문 <span class="bm-count" id="olAdminCount"></span></h2>
+                    <p class="hint">변경신청이 승인된 팀, 또는 예전에 따로 신청해 공문만 작성한 팀이 보낸 신청 공문입니다. 확인하고 승인하면 회신(승인) 공문이 자동으로 만들어져요.</p>
+                  </div>
+                  <div class="ch-right">
+                    <div class="tds-seg" id="olAdminSeg" role="radiogroup" aria-label="공문 보기">
+                      <button type="button" role="radio" data-k="wait" class="on" aria-checked="true">검토 대기</button>
+                      <button type="button" role="radio" data-k="all" aria-checked="false">전체</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="olAdminList"></div>
+              </div>
+              <!-- 편성 한도 초과 승인 — 운영위원회 등에서 증액을 승인받은 팀만 켠다. 팀마다 들어가지 않고 여기서 한 번에 -->
+              <div class="card bm-view" data-bmview="exempt">
+                <div class="card-head split">
+                  <div class="ch-left">
+                    <h2>편성 한도 초과 승인 <span class="bm-count" id="bmExCount"></span></h2>
+                    <p class="hint">켜 둔 팀은 편성 한도 자동점검을 벗어나도, 팀이 확인 체크를 하고 사업(협약)변경신청을 최종 제출할 수 있어요.</p>
+                  </div>
+                </div>
+                <div id="bmExempt" class="bm-deadlines"></div>
+              </div>
+              <!-- 사업비 기록 — 팀을 골라 들어가지 않고, 낸 것·결정한 것이 한 줄씩 쌓이는 표 -->
+              <div class="card bm-db-card bm-view on" data-bmview="records">
+                <div class="card-head split">
+                  <div class="ch-left">
+                    <h2>사업비 기록 <span class="bm-count" id="bmDbCount"></span></h2>
+                    <p class="hint">팀이 변경을 낼 때마다 한 줄씩 쌓여요. 줄을 누르면 오른쪽에 문서가 열리고, 팀 이름을 누르면 그 팀 공식본이 열려요.</p>
+                  </div>
+                  <div class="ch-right">
+                    <button type="button" class="btn tds-tertiary sm" id="afOpen">수정사업계획서로 채우기</button>
+                  </div>
+                </div>
+                <div class="bm-db-tools">
+                  <label class="bm-db-search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <input id="bmDbSearch" type="search" placeholder="팀 이름 · 신청인 검색" aria-label="기록 검색" />
+                  </label>
+                  <div class="tds-seg bm-db-seg" id="bmDbSeg" role="radiogroup" aria-label="종류">
+                    <button type="button" role="radio" data-k="" class="on" aria-checked="true">전체</button>
+                    <button type="button" role="radio" data-k="submitted" aria-checked="false">검토 대기</button>
+                    <button type="button" role="radio" data-k="needs_fix" aria-checked="false">보완 요청</button>
+                    <button type="button" role="radio" data-k="approved" aria-checked="false">승인</button>
+                    <button type="button" role="radio" data-k="base" aria-checked="false">공식본</button>
+                  </div>
+                </div>
+                <div id="bmTeams" class="bm-db-wrap"></div>
+              </div>
+            </div>
+            <!-- 문서 패널 — 변경 줄은 세 문서 + 최종 승인 / 보완 요청, 팀 이름 · 공식본 줄은 지금 공식본 -->
+            <aside class="bm-rail" id="bmRail" hidden>
+              <div class="bm-rail-card">
+                <div class="bm-rail-head">
+                  <div class="bm-rail-ttl">
+                    <h3 id="pkTitle"></h3>
+                    <p class="hint" id="pkSub"></p>
+                  </div>
+                  <span class="qd-tagr">
+                    <button type="button" class="qd-ico" id="pkWide" aria-label="전체보기" aria-pressed="false" data-tip="전체보기"></button>
+                    <button type="button" class="qd-ico" id="pkClose" aria-label="닫기" data-tip="닫기"></button>
+                  </span>
+                </div>
+                <div class="pk-act" id="pkAct"></div>
+                <div class="ti-tabs" id="pkTabs" role="tablist"></div>
+                <div id="pkBody"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 항목 관리 (폼 빌더) -->
+        <section class="panel" id="panel-categories">
+          <!-- 자료실과 같은 배치 — 제출 항목이 가운데, 전역 공지가 오른쪽 칸 -->
+          <div class="lib-split cat-split">
+          <div class="lib-main">
+          <!-- 활성화 / 비활성화 폴더 탭 — 비활성화는 팀 제출 폼에서 숨긴 항목 -->
+          <div class="year-tabs" id="catTabs" role="tablist"></div>
+          <div class="card">
+            <div class="card-head split">
+              <div class="ch-left">
+                <h2>제출 항목 관리 (폼 빌더)</h2>
+                <p class="hint" id="catTabHint">
+                  팀 제출 폼에 보이는 항목과 입력 필드를 직접 만들고 편집합니다.
+                </p>
+              </div>
+              <div class="ch-right">
+                <button class="btn primary sm" id="addCatBtn">
+                  ＋ 항목 추가
+                </button>
+              </div>
+            </div>
+            <div id="catList" class="cat-list"></div>
+          </div>
+          </div>
+
+          <aside class="lib-side">
+          <div class="card">
+            <div class="card-head split">
+              <div class="ch-left">
+                <h2>전역 공지</h2>
+                <p class="hint">
+                  팀 화면 오른쪽 <b>“운영 공지”</b> 카드에 모든 팀·모든 항목
+                  공통으로 보입니다. 제출기한 안내 등에 사용하세요.
+                  (항목별 안내는 각 항목 편집의 "안내 문구")
+                </p>
+              </div>
+              <div class="ch-right">
+                <label class="chk"
+                  ><input type="checkbox" id="annOn" /> 공지 켜기</label
+                >
+              </div>
+            </div>
+            <div class="form-col">
+              <label
+                >공지 문구
+                <span class="opt"
+                  >(첫 줄이 제목, 나머지 줄이 본문으로 나옵니다)</span
+                >
+                <textarea
+                  id="annText"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="예: 8월 정산 일정 안내&#10;항공비·체류비 증빙은 8월 15일(금)까지 제출해주세요.&#10;기한을 넘기면 정산이 지연될 수 있습니다."
+                ></textarea>
+              </label>
+              <div class="ann-preview-wrap">
+                <span class="ann-preview-label"
+                  >미리보기
+                  <span class="opt"
+                    >(팀 화면 오른쪽에 이렇게 보입니다)</span
+                  ></span
+                >
+                <div id="annPreview" class="rail-card hidden">
+                  <h3>
+                    <span class="ann-ic" data-ic="megaphone"></span
+                    ><span>운영 공지</span>
+                  </h3>
+                  <div class="rail-notice">
+                    <b id="annPreviewTitle"></b>
+                    <p id="annPreviewBody"></p>
+                  </div>
+                </div>
+              </div>
+              <div class="err" id="annErr"></div>
+            </div>
+            <div class="row-btns">
+              <button class="btn primary" id="annSave">공지 저장</button>
+            </div>
+          </div>
+          <!-- 증빙 제출 기한 — 항목마다 마감일과 팀별 예외 -->
+          <div class="card">
+            <div class="card-head split">
+              <div class="ch-left">
+                <h2>증빙 제출 기한</h2>
+                <p class="hint">기한이 지나면 닫히고, 보완 요청을 받은 팀만 자동으로 열려요.</p>
+              </div>
+            </div>
+            <div id="catDeadlines" class="bm-deadlines"></div>
+          </div>
+          </aside>
+          </div>
+        </section>
+
+        <!-- 자료실 — 팀이 내려받을 서식·안내 파일 -->
+        <section class="panel" id="panel-library">
+          <div class="lib-split">
+          <div class="lib-main">
+          <div class="card">
+            <div class="card-head split">
+              <div class="ch-left">
+                <h2>자료실</h2>
+                <p class="hint">
+                  여기에 올린 파일을 팀이 워크스페이스
+                  <b>[자료실]</b>에서 내려받습니다. 팀은 내려받기만 할 수 있고,
+                  올리거나 고칠 수는 없습니다.
+                </p>
+              </div>
+              <div class="ch-right">
+                <button class="btn ghost sm" id="libAddGroup">＋ 묶음 추가</button>
+              </div>
+            </div>
+
+            <!-- 여기로 파일을 끌어다 놓거나 눌러서 고른다 -->
+            <div class="lib-drop" id="libDrop" tabindex="0" role="button">
+              <div class="lib-drop-ic" data-ic="upload"></div>
+              <div class="lib-drop-main">
+                <b>파일을 끌어다 놓거나 눌러서 고르세요</b>
+                <p class="hint" id="libDropHint">
+                  엑셀 · 한글 · 워드 · PDF · 이미지 · ZIP · 한 번에 여러 개
+                </p>
+              </div>
+              <label class="lib-drop-to" id="libTargetWrap">
+                <span>넣을 묶음</span>
+                <select id="libTarget"></select>
+              </label>
+            </div>
+            <input type="file" id="libFile" multiple hidden />
+            <div class="lib-uploading hidden" id="libUploading"></div>
+          </div>
+
+          <div id="libGroups" class="lib-groups"></div>
+          </div>
+
+          <!-- 자료실 공지 — 여기서 쓴 공지가 팀 자료실 오른쪽에 그대로 뜬다 -->
+          <aside class="lib-side">
+            <div class="card lib-notices">
+              <div class="card-head split">
+                <div class="ch-left">
+                  <h2>자료실 공지</h2>
+                  <p class="hint">팀 <b>[자료실]</b> 오른쪽에 뜹니다.</p>
+                </div>
+                <div class="ch-right">
+                  <button class="btn primary sm" id="libNoticeAdd">＋ 공지 쓰기</button>
+                </div>
+              </div>
+              <div id="libNoticeList"></div>
+            </div>
+          </aside>
+          </div>
+        </section>
+
+        <!-- 항목 편집 모달 (폼 빌더) — 머리·바닥은 고정, 가운데만 스크롤 -->
+        <div class="modal-overlay" id="catModal">
+          <div class="modal modal-xl cm-modal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+            <header class="cm-head">
+              <div>
+                <h3 id="catModalTitle">항목 추가</h3>
+                <p class="cm-head-sub">팀 제출 화면에 보일 항목을 만들어요. 오른쪽에서 바로 확인할 수 있어요.</p>
+              </div>
+              <button type="button" class="cm-close" id="cmClose" aria-label="닫기">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </header>
+            <div class="cm-split">
+              <div class="cm-build-scroll" id="cmScroll">
+                <nav class="cm-nav" id="cmNav" aria-label="구역 이동">
+                  <button type="button" data-sec="cmSecBasic" class="active">기본 정보</button>
+                  <button type="button" data-sec="cmSecNotice">안내 문구</button>
+                  <button type="button" data-sec="cmSecCheck">증빙자료</button>
+                  <button type="button" data-sec="cmSecPeriod">공개·기간</button>
+                  <button type="button" data-sec="cmSecFields">입력 필드</button>
+                </nav>
+                <div class="form-col cm-build">
+                  <section class="cm-sec" id="cmSecBasic">
+                    <div class="cm-sec-head">
+                      <h4>기본 정보</h4>
+                    </div>
+                    <div class="two-col">
+                      <label
+                        >항목명<input
+                          id="cmLabel"
+                          type="text"
+                          placeholder="예: 항공비"
+                      /></label>
+                      <label>아이콘<select id="cmIcon"></select></label>
+                    </div>
+                    <label class="cm-switch">
+                      <span class="cm-switch-text">
+                        <b>대상자별 반복 입력</b>
+                        <small>탑승자 여러 명이 각자 제출할 때 켜요</small>
+                      </span>
+                      <input type="checkbox" id="cmRepeat" role="switch" />
+                    </label>
+                    <div id="cmRepeatOpts" class="two-col hidden">
+                      <label
+                        >반복 단위 이름<input
+                          id="cmRepeatLabel"
+                          type="text"
+                          placeholder="예: 탑승자 / 지원 인원"
+                      /></label>
+                      <label
+                        >최대 인원<input
+                          id="cmRepeatMax"
+                          type="number"
+                          min="1"
+                          max="20"
+                          value="2"
+                      /></label>
+                    </div>
+                  </section>
+
+                  <section class="cm-sec" id="cmSecNotice">
+                    <div class="cm-sec-head">
+                      <h4>안내 문구 <span class="cm-opt">선택</span></h4>
+                      <p>팀 제출 화면 맨 위에 보여요. 비워 두면 자동으로 채워요.</p>
+                    </div>
+                    <textarea
+                      id="cmNotice"
+                      rows="6"
+                      aria-label="안내 문구"
+                      placeholder="- 항공비 지급 신청 및 지급 절차&#10;    - 모회사 및 개인이 항공비 선 지출 후 법인에 증빙을 제출합니다.&#10;    - 법인에서 모회사 혹은 개인에게 해당 비용을 지급합니다.&#10;        - 항공권 변경 수수료, 추가 수하물 비용 등은 지급하실 수 없습니다.&#10;&#10;*국내유입지원금은 **일반 법인 계좌**를 사용해 정산해주세요."
+                    ></textarea>
+                    <details class="cm-help">
+                      <summary>서식 쓰는 법</summary>
+                      <ul>
+                        <li><code>- </code>로 시작하면 목록, 앞에 공백을 넣을수록 안쪽 단계</li>
+                        <li><code>**강조**</code> · <code>*기울임*</code> · <code>__밑줄__</code></li>
+                        <li>링크는 <code>[이름](주소)</code> 또는 주소 그대로</li>
+                      </ul>
+                    </details>
+                  </section>
+
+                  <section class="cm-sec" id="cmSecCheck">
+                    <div class="cm-sec-head row">
+                      <div>
+                        <h4>필수 증빙자료 <span class="cm-opt">선택</span></h4>
+                        <p>팀은 필수 자료를 모두 올려야 제출할 수 있어요.</p>
+                      </div>
+                      <button type="button" class="cm-add-btn" id="cmAddGroup">＋ 묶음 추가</button>
+                    </div>
+                    <div id="cmChecklist" class="dcb"></div>
+                  </section>
+
+                  <section class="cm-sec" id="cmSecPeriod">
+                    <div class="cm-sec-head">
+                      <h4>공개 및 제출 기간</h4>
+                      <p>기간을 비워 두면 상시 열려요. 정하면 그 기간에만 팀 폼에 나타나요.</p>
+                    </div>
+                    <label class="cm-switch">
+                      <span class="cm-switch-text">
+                        <b>팀 제출 폼에 표시</b>
+                        <small>끄면 관리자만 쓰는 항목이 돼요 (단발성·내부용)</small>
+                      </span>
+                      <input type="checkbox" id="cmTeamVisible" role="switch" checked />
+                    </label>
+                    <div class="two-col">
+                      <label
+                        ><span class="cm-lbl">제출 시작일 <span class="cm-opt">선택</span></span
+                        ><input id="cmOpenFrom" type="date"
+                      /></label>
+                      <label
+                        ><span class="cm-lbl">제출 마감일 <span class="cm-opt">선택</span></span
+                        ><input id="cmOpenUntil" type="date"
+                      /></label>
+                    </div>
+                  </section>
+
+                  <section class="cm-sec" id="cmSecFields">
+                    <div class="cm-sec-head row">
+                      <div>
+                        <h4>입력 필드</h4>
+                        <p>팀이 채워야 하는 칸이에요. 이름·금액·파일 등을 순서대로 만들어요.</p>
+                      </div>
+                      <button type="button" class="cm-add-btn" id="cmAddField">＋ 필드 추가</button>
+                    </div>
+                    <div id="cmFields" class="fb-fields"></div>
+                  </section>
+                </div>
+              </div>
+              <aside class="cm-preview-col">
+                <div class="cm-preview-head">
+                  미리보기 <span>팀 제출 화면</span>
+                </div>
+                <div class="fb-preview" id="cmPreview"></div>
+              </aside>
+            </div>
+            <footer class="cm-foot">
+              <div class="err" id="cmErr" role="alert"></div>
+              <div class="cm-foot-btns">
+                <button class="btn ghost" id="cmCancel">취소</button>
+                <button class="btn primary" id="cmSave">저장</button>
+              </div>
+            </footer>
+          </div>
+        </div>
+
+        <!-- 증빙 제출 기한 — 항목 전체 편집 대신 기한만 고르는 작은 창 -->
+        <div class="modal-overlay" id="dlModal">
+          <div class="modal dl-modal" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+            <h3 id="dlTitle">제출 기한</h3>
+            <p class="dl-sub">기한이 지나면 팀 제출이 닫히고, 보완 요청을 받은 팀만 다시 열려요.</p>
+            <div class="dl-quick" id="dlQuick" role="group" aria-label="빠른 선택">
+              <button type="button" data-q="none">기한 없음</button>
+              <button type="button" data-q="w1">1주 뒤</button>
+              <button type="button" data-q="w2">2주 뒤</button>
+              <button type="button" data-q="eom">이번 달 말</button>
+              <button type="button" data-q="neom">다음 달 말</button>
+            </div>
+            <div class="dl-dates">
+              <label>제출 마감일<input id="dlUntil" type="date" /></label>
+              <label><span class="cm-lbl">제출 시작일 <span class="cm-opt">선택</span></span><input id="dlFrom" type="date" /></label>
+            </div>
+            <div class="dl-summary" id="dlSummary" aria-live="polite"></div>
+            <div class="err" id="dlErr" role="alert"></div>
+            <div class="dl-btns">
+              <button type="button" class="btn ghost" id="dlCancel">닫기</button>
+              <button type="button" class="btn primary" id="dlSave">저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 제출된 수정사업계획서로 사업계획서 채우기 -->
+        <div class="modal-overlay" id="afModal">
+          <div class="modal af-modal" role="dialog" aria-modal="true" aria-labelledby="afTitle">
+            <h3 id="afTitle">수정사업계획서로 채우기</h3>
+            <p class="af-sub">사업계획서가 비어 있는 팀에(확정 전 팀 포함), 마지막으로 낸 수정사업계획서를 읽어 칸을 채워 둬요.
+              팀이 확인하고 <b>[등록 완료]</b>를 눌러야 공식본이 돼요.</p>
+            <div class="af-list" id="afList" aria-live="polite"></div>
+            <div class="err" id="afErr" role="alert"></div>
+            <div class="af-btns">
+              <span class="af-sum" id="afSum"></span>
+              <button type="button" class="btn ghost" id="afCancel">닫기</button>
+              <button type="button" class="btn primary" id="afRun" disabled>채우기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 보완 요청 사유 모달 -->
+        <div class="modal-overlay" id="fixModal">
+          <div class="modal">
+            <h3>보완 요청</h3>
+            <p class="sub" style="margin: -4px 0 14px">
+              팀에게 보여줄 보완 사유를 적어주세요. 팀 제출 현황 화면에 그대로
+              표시됩니다.
+            </p>
+            <div class="form-col">
+              <label
+                >보완 사유 <span class="opt">(선택)</span>
+                <textarea
+                  id="fixReason"
+                  rows="3"
+                  placeholder="예: 항공권 영수증에 결제자 이름이 안 보여요. 이름이 나온 페이지로 다시 첨부해주세요."
+                ></textarea>
+              </label>
+              <!-- 자주 쓰는 사유 — 누르면 위 칸에 들어간다 (admin-review.js) -->
+              <div class="fix-chips" id="fixChips"></div>
+            </div>
+            <div class="row-btns">
+              <button class="btn ghost" id="fixCancel">취소</button>
+              <button class="btn primary" id="fixSave">보완 요청 보내기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 항목 미리보기 모달 -->
+        <div class="modal-overlay" id="previewModal">
+          <div class="modal modal-lg">
+            <h3 id="pvTitle">미리보기</h3>
+            <p class="sub" style="margin: -4px 0 14px">
+              팀이 실제로 보게 될 제출 화면입니다.
+            </p>
+            <div class="fb-preview" id="pvBody"></div>
+            <div class="row-btns">
+              <button class="btn primary" id="pvClose">닫기</button>
+            </div>
+          </div>
+        </div>
+        <!-- 팀별 제출 권한 — 마감 후에도 보완 대상은 자동으로 열리고, 그 밖은 팀마다 열기/잠그기 -->
+        <div class="modal-overlay" id="accessModal">
+          <div class="modal modal-lg">
+            <h3 id="acTitle">팀별 제출 권한</h3>
+            <div id="acPeriod" class="ac-period"></div>
+            <div id="acBody" class="ac-list"></div>
+            <div class="err" id="acErr"></div>
+            <div class="row-btns">
+              <button class="btn primary" id="acClose">닫기</button>
+            </div>
+          </div>
+        </div>
+        <!-- 질의응답 -->
+        <section class="panel" id="panel-qna">
+          <!-- QNA_ENABLED=1 이 아니면 아래 '준비중' 안내만 보인다 -->
+          <div class="card soon-card" id="aqSoon" hidden>
+            <div class="soon-ic" data-ic="chat"></div>
+            <h2>질의응답 게시판 준비중</h2>
+            <p>
+              팀 화면에도 <b>준비중</b>으로 표시됩니다.<br />
+              <code>supabase/schema-qna.sql</code> 적용 + 이미지 버킷 생성 후
+              환경변수 <code>QNA_ENABLED=1</code> 을 넣으면 열립니다.
+            </p>
+          </div>
+          <div id="aqBoard">
+            <div class="aq-tabs" id="aqTabs">
+              <button class="aq-tab active" data-aq="posts">질문 · 답변</button>
+              <button class="aq-tab" data-aq="steps">진행 단계</button>
+              <button class="aq-tab" data-aq="cats">카테고리 관리</button>
+              <button class="aq-tab" data-aq="notices">게시판 공지</button>
+            </div>
+            <div id="aqPosts"></div>
+            <div id="aqSteps" class="hidden"></div>
+            <div id="aqCats" class="hidden"></div>
+            <div id="aqNotices" class="hidden"></div>
+          </div>
+        </section>
+      </main>
+      </div>
+    </div>
+
+    <!-- 새 알림 팝업 — 슬랙처럼 오른쪽 아래에 한 장씩 쌓였다가 사라진다 -->
+    <div class="adm-pops" id="admPops" aria-live="polite"></div>
+    <div class="toast" id="toast"></div>
+    <script src="/assets/icons.js"></script>
+    <script src="/assets/countries.js"></script>
+    <script src="/assets/ui.js"></script>
+    <script src="/assets/won.js"></script>
+    <script src="/assets/budget.js"></script>
+    <script src="/assets/plan-change.js"></script>
+    <script src="/assets/letter.js"></script>
+    <script src="/assets/plan-doc.js"></script>
+    <script src="/assets/filename.js"></script>
+    <script src="/assets/admin-noti.js"></script>
+    <script src="/assets/admin.js"></script>
+    <script src="/assets/admin-review.js"></script>
+    <script src="/assets/admin-letter.js"></script>
+    <script src="/assets/admin-library.js"></script>
+    <script src="/assets/admin-qna.js"></script>
+    <script src="/assets/to-top.js"></script>
+  </body>
+</html>

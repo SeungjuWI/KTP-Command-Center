@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# https://docs.coderabbit.ai/reference/configuration
+language: ko-KR
+tone_instructions: "친근하고 간결한 한국어로 설명하세요. 영향과 수정 이유를 먼저 말하고, 취향 수준의 스타일이나 과도한 추상화 제안은 피하세요."
+early_access: false
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  poem: false
+  in_progress_fortune: false
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    ignore_title_keywords:
+      - "[WIP]"
+    # 작업 브랜치 → develop PR 이 대부분이다. 기본값(기본 브랜치 main 만)으로 두면 리뷰가 안 붙는다
+    base_branches:
+      - "^develop$"
+      - "^main$"
+
+  path_filters:
+    - "!node_modules/**"
+    - "!package-lock.json"
+    - "!public/vendor/**"
+    - "!uploads/**"
+    - "!secrets/**"
+    - "!templates/**"
+    - "!**/*.xlsx"
+    - "!**/*.pdf"
+    - "!.claude/**"
+
+  path_instructions:
+    - path: "server.js"
+      instructions: |
+        Express 단일 서버이며 Vercel Functions(Node.js)에서 돈다. 팀 화면은 로그인 없이 링크 토큰(/api/t/:token)으로,
+        관리자 화면은 세션(guard)으로 보호된다. 다른 팀의 제출·파일에 접근할 수 있는 경로, 토큰·권한 검사 누락,
+        입력 검증, HTTP 상태 코드, 외부 서비스(Supabase·Google Drive·Vercel Blob·Resend) 실패 처리를 중심으로 보세요.
+        Vercel 함수의 요청·응답 본문은 4.5MB 한도가 있다 — 큰 파일을 한 번에 응답하거나 받는 코드는 지적하세요
+        (업로드는 Blob 직접 업로드로 우회하고 있다).
+        로그인 도입 자체나 프레임워크 교체를 요구하지 마세요.
+    - path: "lib/**/*.js"
+      instructions: |
+        mockDb.js 는 DEV_MOCK_DB=1 일 때 Supabase 를 대신하는 메모리 스토어다 — 실제 쿼리 빌더와 동작이 어긋나는 곳을 확인하세요.
+        budgetXlsx.js · usageXlsx.js 는 원본 엑셀 서식을 열어 XML 문자열로 칸을 갈아끼운다. 셀 주소·병합·수식 참조가
+        행 수가 바뀔 때 어긋나는지, 계산 캐시값(<v>)이 수식 결과와 같은지를 보세요. 외부 엑셀 라이브러리 도입은 권하지 마세요.
+        drive.js 는 운영 구글드라이브에 쓴다 — 테스트·로컬에서 운영 드라이브로 새는 경로가 없는지 확인하세요.
+    - path: "public/**/*.js"
+      instructions: |
+        빌드 도구 없는 바닐라 JS 다. budget.js · doc-reuse.js · pdf-merge.js · plan-change.js 처럼 UMD 로 감싼 파일은
+        브라우저와 Node(테스트·서버)가 같은 코드를 쓴다 — 한쪽에서만 동작하는 API 사용을 지적하세요.
+        innerHTML 로 그리는 곳이 많으므로 사용자 입력이 esc() 없이 들어가는 XSS 를 우선 확인하세요.
+        금액·비율 계산은 그대로 공식 서류(사업비 계획서)로 나가므로 반올림·0 나누기·빈칸 처리 버그를 꼼꼼히 보세요.
+        화면 문구는 한국어 존댓말(~해요)로 쓴다. 문구 취향은 지적하지 마세요.
+    - path: "test/**"
+      instructions: |
+        node --test 로 돌고 외부 의존성이 없다. 통합 테스트는 mock DB 로 server.js 를 띄워 실제 HTTP 로 왕복한다.
+        spawn 환경변수에서 GOOGLE_* · BLOB_READ_WRITE_TOKEN · RESEND_API_KEY 를 비우지 않아 운영 드라이브·메일로
+        새는 테스트가 있으면 반드시 지적하세요. 구현을 그대로 반복하는 테스트나 사소한 변경마다 테스트를 요구하지 마세요.
+    - path: "supabase/**/*.sql"
+      instructions: |
+        Supabase SQL Editor 에 사람이 붙여넣어 실행하는 스크립트다(마이그레이션 도구 없음). 재실행해도 안전한지
+        (if not exists · on conflict 등), 운영 데이터를 지우거나 덮어쓰는지 확인하세요. 마이그레이션 도구 도입은 강요하지 마세요.
+    - path: "vercel.json"
+      instructions: |
+        크론 경로·리라이트가 server.js 의 라우트와 맞는지, 함수 설정이 업로드·PDF 처리에 충분한지 확인하세요.
+
+chat:
+  auto_reply: true

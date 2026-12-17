@@ -1,0 +1,10 @@
+{
+  "name": "ktp-command-center",
+  "private": true,
+  "description": "KTP 사업 지식(docs/)과 운영 대시보드(dashboard/)를 함께 두는 저장소",
+  "scripts": {
+    "dev": "npm --prefix dashboard run dev",
+    "test": "npm --prefix dashboard test",
+    "postinstall": "npm --prefix dashboard install --no-audit --no-fund"
+  }
+}

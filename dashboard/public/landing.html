@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>K-TECH PIONEERS · 국내유입지원금</title>
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preload" href="/assets/landing/bg.webp" as="image" />
+    <style>
+      @font-face {
+        font-family: "Panchang";
+        src: url(/assets/landing/panchang.woff2) format("woff2");
+        font-weight: 200 800;
+        font-display: block;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        background: #000;
+        color: #fff;
+        font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      /* 배경: 네트워킹 데이와 같은 지구 + 별 */
+      .bg {
+        position: fixed; inset: -2%;
+        background: #000 url(/assets/landing/bg.webp) center bottom / cover no-repeat;
+        animation: drift 24s ease-in-out infinite alternate;
+      }
+      .dim {
+        position: fixed; inset: 0;
+        background: radial-gradient(ellipse at 50% 38%, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.55) 70%);
+      }
+      @keyframes drift { to { transform: scale(1.04) translateY(-1%); } }
+
+      .stage {
+        position: relative;
+        min-height: 100%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 48px 16px 18vh;
+        text-align: center;
+      }
+
+      .logo {
+        display: flex; flex-direction: column; align-items: center;
+        font-family: "Panchang", sans-serif; font-weight: 700;
+      }
+      .logo-row { display: flex; align-items: center; gap: 0.26em; font-size: clamp(22px, 4.2vw, 34px); line-height: 1.6; }
+      .logo-row img { height: 0.7em; width: auto; display: block; }
+
+      .eyebrow {
+        margin-top: 10px;
+        font-size: 13px; font-weight: 600; letter-spacing: 0.32em;
+        color: rgba(255, 255, 255, 0.62);
+      }
+      h1 {
+        margin-top: 40px;
+        font-size: clamp(26px, 4.4vw, 40px); font-weight: 700; line-height: 1.35; letter-spacing: -0.02em;
+      }
+      .lead {
+        margin-top: 14px;
+        font-size: 16px; line-height: 1.7;
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .enter {
+        position: relative;
+        margin-top: 44px;
+        display: inline-flex; align-items: center; gap: 10px;
+        height: 56px; padding: 0 30px 0 34px;
+        border-radius: 999px;
+        background: #fff; color: #0b1a33;
+        font-size: 17px; font-weight: 700; text-decoration: none;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 10px 40px rgba(71, 157, 235, 0.45);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .enter::before {
+        content: "";
+        position: absolute; inset: -6px;
+        border-radius: inherit;
+        border: 1px solid rgba(120, 185, 255, 0.55);
+        animation: ring 2.6s ease-out infinite;
+        pointer-events: none;
+      }
+      @keyframes ring {
+        0% { opacity: 0.9; transform: scale(0.96); }
+        100% { opacity: 0; transform: scale(1.18); }
+      }
+      .enter svg { transition: transform 0.2s ease; }
+      .enter:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 14px 48px rgba(71, 157, 235, 0.6); }
+      .enter:hover svg { transform: translateX(3px); }
+      .enter:focus-visible { outline: 3px solid #78b9ff; outline-offset: 4px; }
+
+      .team-note {
+        margin-top: 28px;
+        max-width: 420px;
+        font-size: 14px; line-height: 1.7;
+        color: rgba(255, 255, 255, 0.56);
+      }
+      .team-note b { color: rgba(255, 255, 255, 0.86); font-weight: 600; }
+
+      footer {
+        position: fixed; left: 0; right: 0; bottom: 20px;
+        text-align: center;
+        font-size: 12px; letter-spacing: 0.04em;
+        color: rgba(255, 255, 255, 0.4);
+      }
+
+      /* 순서대로 떠오르기 */
+      .rise { opacity: 0; transform: translateY(14px); animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+      .rise:nth-child(2) { animation-delay: 0.15s; }
+      .rise:nth-child(3) { animation-delay: 0.3s; }
+      .rise:nth-child(4) { animation-delay: 0.45s; }
+      .rise:nth-child(5) { animation-delay: 0.6s; }
+      .rise:nth-child(6) { animation-delay: 0.75s; }
+      @keyframes rise { to { opacity: 1; transform: none; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bg, .enter::before { animation: none; }
+        .rise { animation: none; opacity: 1; transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="dim" aria-hidden="true"></div>
+
+    <main class="stage">
+      <div class="logo rise" aria-label="K-TECH PIONEERS">
+        <div class="logo-row">
+          <span>K-TECH</span>
+          <img src="/assets/landing/logo_subtract.svg" alt="PIONEERS" />
+        </div>
+      </div>
+      <p class="eyebrow rise">국내유입지원금 · 증빙 관리</p>
+      <h1 class="rise">KTP 운영사무국 입장</h1>
+      <p class="lead rise">팀 증빙과 사업비를 한곳에서 확인하고 관리해요.</p>
+      <a class="enter rise" href="/admin">
+        입장하기
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
+      <p class="team-note rise">
+        선정팀이신가요? 사무국에서 받은 <b>팀 전용 제출 링크</b>로 바로 들어오세요.<br />
+        링크가 없으면 KTP 운영사무국에 문의해 주세요.
+      </p>
+    </main>
+
+    <footer>K-TECH PIONEERS 운영사무국</footer>
+  </body>
