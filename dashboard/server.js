@@ -1,5 +1,16 @@
 'use strict';
 
+// 가짜 DB 모드(dev:mock·테스트)에서는 .env 의 실제 키를 쓰지 않는다 — 메일·드라이브까지 전부 끈다.
+// loadEnvFile 은 이미 있는 값을 덮지 않으므로 먼저 빈 값을 채운다. 직접 넘긴 값은 그대로 쓴다.
+if (process.env.NODE_ENV !== 'production' && process.env.DEV_MOCK_DB === '1') {
+  for (const k of [
+    'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY',
+    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN',
+    'RESEND_API_KEY', 'BLOB_READ_WRITE_TOKEN',
+  ]) {
+    if (process.env[k] === undefined) process.env[k] = '';
+  }
+}
 try { process.loadEnvFile(); } catch {}
 try { process.loadEnvFile('.env.local'); } catch {}
 
